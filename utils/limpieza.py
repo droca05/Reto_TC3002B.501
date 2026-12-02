@@ -138,11 +138,40 @@ def preparar(df_limpio: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def leer_activos(archivo) -> pd.DataFrame | None:
+    """Descripción del activo (description1) por orden, de la pestaña "tiempo de paro" del reporte original.
+
+    La usa el Modelo 3 para obtener el tipo de máquina. Regresa None si el archivo no la trae
+    (por ejemplo, si se sube el archivo ya limpio).
+    """
+    if hasattr(archivo, "seek"):
+        archivo.seek(0)
+    xls = pd.ExcelFile(archivo)
+    partes = []
+    for hoja in xls.sheet_names:
+        for header in (0, 1, 2):
+            df = _normaliza_columnas(pd.read_excel(xls, sheet_name=hoja, header=header))
+            if {"wonum", "description1"}.issubset(df.columns):
+                partes.append(df[["wonum", "description1"]])
+                break
+    if not partes:
+        return None
+    act = pd.concat(partes, ignore_index=True).dropna(subset=["description1"])
+    act["wonum"] = act["wonum"].astype(str).str.strip()
+    return act.drop_duplicates("wonum")
+
+
 def procesar_archivo(archivo) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Lee, limpia y prepara un Excel. Regresa (limpio, preparado, info)."""
     crudo, info = leer_excel(archivo)
     limpio = limpiar(crudo)
     preparado = preparar(limpio)
+    activos = leer_activos(archivo)
+    preparado["description1"] = pd.NA
+    if activos is not None:
+        desc = activos.set_index("wonum")["description1"]
+        preparado["description1"] = preparado["wonum"].astype(str).str.strip().map(desc)
+    info["con_descripcion_activo"] = int(preparado["description1"].notna().sum())
     info.update({
         "filas_crudas": len(crudo),
         "ordenes": len(limpio),

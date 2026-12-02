@@ -1,4 +1,4 @@
-"""Secciones de la página principal: carga y limpieza del Excel, y resumen del Modelo 2."""
+"""Secciones de la página principal: carga y limpieza del Excel, y resúmenes de los modelos."""
 from __future__ import annotations
 
 import io
@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from utils.estado import (cargar_archivo, hay_datos, obtener_datos, obtener_info, obtener_limpio,
-                          resultados_modelo2)
+                          resultados_modelo2, resultados_modelo3)
 
 
 def seccion_carga() -> None:
@@ -90,3 +90,25 @@ def resumen_modelo2() -> None:
     c[1].metric("% de las EM", f"{crit['emergencias'].sum() / max(maq['emergencias'].sum(), 1):.0%}")
     c[2].metric("Silueta", f"{r['evaluacion']['silueta']:.2f}")
     st.page_link("pages/2_Modelo_B.py", label="Ver Modelo 2", icon="🧩")
+
+
+def resumen_modelo3() -> None:
+    """Tarjeta de resumen del Modelo 3 para la página principal."""
+    st.markdown("#### Modelo 3 · Predicción de paros largos")
+    st.caption("Random Forest (regresión y clasificación) con el texto del técnico · Diego")
+    st.markdown("Estima cuántas horas durará el paro de una emergencia y si será un paro largo (más de 2 h) a "
+                "partir del historial de la máquina y de los componentes que menciona el técnico.")
+    if not hay_datos():
+        st.caption("Sube un archivo para ver los resultados.")
+        return
+    try:
+        r = resultados_modelo3(obtener_datos())
+    except ValueError as e:
+        st.warning(f"El modelo no se pudo entrenar con este archivo: {e}")
+        return
+    con = r["clasificacion"].loc["Random Forest con texto"]
+    c = st.columns(3)
+    c[0].metric("Emergencias con paro", f"{r['n']['total']:,}")
+    c[1].metric("ROC AUC (prueba)", f"{con['ROC AUC']:.2f}")
+    c[2].metric("Horas de paro en el top 50", f"{con['top50 pct_horas']:.0%}")
+    st.page_link("pages/3_Modelo_C.py", label="Ver Modelo 3", icon="⏱️")

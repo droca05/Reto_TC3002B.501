@@ -6,7 +6,8 @@ página de modelo lo lee con `obtener_datos()`. Así todos los modelos usan exac
 Columnas de `obtener_datos()` (una fila por orden de trabajo):
     wonum, description, location, supervisor, maintainer, assetnum, worktype, reportdate,
     reportedby, subworktype, tiepo de paro, longdescription_clean,
-    fecha (datetime), paro (float, horas), planta, area, tipo_maquina
+    fecha (datetime), paro (float, horas), planta, area, tipo_maquina,
+    description1 (descripción del activo; vacía si el archivo no trae la pestaña "tiempo de paro")
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import pandas as pd
 import streamlit as st
 
 from utils.limpieza import procesar_archivo
+from utils.paros_largos import entrenar as entrenar_modelo3
 from utils.segmentacion import entrenar as entrenar_modelo2
 
 CLAVE_LIMPIO = "datos_limpios"
@@ -72,3 +74,9 @@ def requerir_datos() -> pd.DataFrame:
 def resultados_modelo2(datos: pd.DataFrame) -> dict:
     """Resultados del Modelo 2 (cacheados: se entrena una sola vez por archivo)."""
     return entrenar_modelo2(datos)
+
+
+@st.cache_data(show_spinner="Entrenando el Modelo 3 (regresión y clasificación de paros largos)…")
+def resultados_modelo3(datos: pd.DataFrame) -> dict:
+    """Resultados del Modelo 3 (cacheados: se entrena una sola vez por archivo)."""
+    return entrenar_modelo3(datos)

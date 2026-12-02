@@ -4,7 +4,7 @@
 # y el resumen del Modelo 2). Tadeo puede reorganizar esta página libremente.
 import streamlit as st
 
-from utils.pagina_principal import resumen_modelo2, seccion_carga
+from utils.pagina_principal import resumen_modelo2, resumen_modelo3, seccion_carga
 
 st.set_page_config(page_title="Dashboard GM", layout="wide")
 
@@ -15,3 +15,7 @@ seccion_carga()
 st.divider()
 
 resumen_modelo2()
+
+st.divider()
+
+resumen_modelo3()
