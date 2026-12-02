@@ -1,5 +1,7 @@
-streamlit
+streamlit>=1.36
 pandas
 openpyxl
 joblib
 scikit-learn
+numpy
+plotly
