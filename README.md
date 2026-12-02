@@ -1,8 +1,8 @@
-# Proyecto Fallas
+# Reto
 
 ## Responsables
 
-- `app.py` 
-- `pages/1_Modelo_A.py` — Integrante 1
-- `pages/2_Modelo_B.py` — Integrante 2
-- `pages/3_Modelo_C.py` — Integrante 3
+- `app.py` - Tadeo
+- `pages/1_Modelo_A.py` — Adrian
+- `pages/2_Modelo_B.py` — Jesus
+- `pages/3_Modelo_C.py` — Diego
