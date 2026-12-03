@@ -18,6 +18,7 @@ import streamlit as st
 
 from utils.limpieza import procesar_archivo
 from utils.paros_largos import entrenar as entrenar_modelo3
+from utils.riesgo_semanal import entrenar as entrenar_modelo1
 from utils.segmentacion import entrenar as entrenar_modelo2
 
 CLAVE_LIMPIO = "datos_limpios"
@@ -68,6 +69,12 @@ def requerir_datos() -> pd.DataFrame:
             pass
         st.stop()
     return df
+
+
+@st.cache_data(show_spinner="Entrenando el Modelo 1 (riesgo semanal con regresión logística)…")
+def resultados_modelo1(datos: pd.DataFrame) -> dict:
+    """Resultados del Modelo 1 (cacheados: se entrena una sola vez por archivo)."""
+    return entrenar_modelo1(datos)
 
 
 @st.cache_data(show_spinner="Entrenando el Modelo 2 (K-means, DBSCAN y validaciones)…")
